@@ -35,5 +35,5 @@ require (
 	github.com/gorilla/css v1.0.1 // indirect
 	github.com/oapi-codegen/runtime v1.10.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 )
