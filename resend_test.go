@@ -2,6 +2,7 @@ package gomail
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -40,7 +41,7 @@ type resendWireRequest struct {
 		Filename    string `json:"filename"`
 		ContentType string `json:"content_type"`
 		ContentID   string `json:"content_id"`
-		Content     []int  `json:"content"`
+		Content     string `json:"content"`
 	} `json:"attachments"`
 }
 
@@ -148,15 +149,15 @@ func TestResendProviderSendWire(t *testing.T) {
 		"X-Campaign":          "spring",
 	}, body.Headers)
 
-	// Attachment content is sent as an array of byte values
+	// Attachment content is sent as a base64 string
 	expected, err := os.ReadFile(testResendAttachment)
 	require.NoError(t, err)
 	require.Len(t, body.Attachments, 2)
 	assert.Equal(t, testResendAttachmentFn, body.Attachments[0].Filename)
 	assert.Equal(t, "text/plain", body.Attachments[0].ContentType)
-	assert.Len(t, body.Attachments[0].Content, len(expected))
+	assert.Equal(t, base64.StdEncoding.EncodeToString(expected), body.Attachments[0].Content)
 	assert.Equal(t, "logo", body.Attachments[1].ContentID)
-	assert.Equal(t, []int{1, 2}, body.Attachments[1].Content)
+	assert.Equal(t, base64.StdEncoding.EncodeToString([]byte{1, 2}), body.Attachments[1].Content)
 }
 
 // TestResendProviderSendMinimal checks optional fields are omitted
