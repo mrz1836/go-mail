@@ -132,7 +132,8 @@ func newCapturingMailgunServer(t *testing.T, domain string, status int, body str
 		capture.record(w, r)
 		w.Header().Set("Content-Type", "application/json")
 		if status == http.StatusTooManyRequests {
-			w.Header().Set("X-RateLimit-Reset", "1893456000")
+			// Mailgun sends the reset time in Unix milliseconds
+			w.Header().Set("X-RateLimit-Reset", "1893456000000")
 		}
 		w.WriteHeader(status)
 		_, _ = w.Write([]byte(body))
